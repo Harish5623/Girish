@@ -1,0 +1,186 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f8fdf8; /* Light green background */
+    color: #333;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background-color: #2e8B57; /* Sea green */
+    color: white;
+    text-align: center;
+    padding: 1rem;
+}
+
+main {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+select {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.1rem;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+    background-color: #fdfdfd;
+}
+
+#vegetable-info-container {
+    margin-top: 20px;
+}
+
+.vegetable-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden; /* To contain the image */
+}
+
+.vegetable-card h2 {
+    background-color: #f4f4f4;
+    padding: 15px;
+    margin: 0;
+    border-bottom: 1px solid #ddd;
+    color: #2e8B57;
+}
+
+.vegetable-card img {
+    width: 100%;
+    height: auto;
+    max-height: 400px;
+    object-fit: cover;
+    border-bottom: 1px solid #eee;
+}
+
+.vegetable-card .info-section {
+    padding: 20px;
+}
+
+.vegetable-card .info-section p {
+    margin-bottom: 12px;
+    font-size: 1rem;
+}
+
+.vegetable-card .info-section strong {
+    color: #226a42; /* Darker green for labels */
+    display: inline-block;
+    min-width: 100px;
+}
+/* ========== CHATBOT CSS START ========== */
+
+#chat-toggle-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #2e8B57; /* Same green as header */
+    color: white;
+    font-size: 24px;
+    width: 60px;
+    height: 60px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    z-index: 1000;
+}
+
+#chat-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 350px;
+    height: 500px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    z-index: 1001;
+    overflow: hidden;
+}
+
+#chat-header {
+    background: #2e8B57;
+    color: white;
+    padding: 10px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#chat-header h3 {
+    margin: 0;
+}
+
+#chat-header #chat-close-button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#chat-body {
+    flex-grow: 1;
+    padding: 15px;
+    overflow-y: auto; /* Makes the chat scrollable */
+    background-color: #f9f9f9;
+}
+
+.chat-message {
+    max-width: 80%;
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    line-height: 1.4;
+}
+
+.bot-message {
+    background-color: #e4e4e4;
+    color: #333;
+    float: left;
+    clear: both;
+}
+
+.user-message {
+    background-color: #d1eefc;
+    color: #333;
+    float: right;
+    clear: both;
+}
+
+#chat-input-area {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #ddd;
+    background: #fff;
+}
+
+#chat-input {
+    flex-grow: 1;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 8px;
+    font-size: 14px;
+}
+
+#chat-send-button {
+    background-color: #2e8B57;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 0 15px;
+    margin-left: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* ========== CHATBOT CSS END ========== */

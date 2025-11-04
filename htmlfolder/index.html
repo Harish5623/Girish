@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vegetable Harvest Helper</title>
+    
+    <style>
+        /* --- Original Page Styles --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #f7fef6;
+            margin: 0;
+            padding: 20px 20px 100px 20px; /* Add padding to bottom so chat doesn't cover content */
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+            border: 1px solid #e0e0e0;
+        }
+        header {
+            text-align: center;
+            border-bottom: 2px solid #eaf8e9;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            color: #4CAF50;
+            margin: 0;
+            font-size: 2.2em;
+        }
+        header p {
+            color: #555;
+            font-size: 1.1em;
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+        #veg-select {
+            flex-grow: 1;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background-color: #fcfcfc;
+            cursor: pointer;
+        }
+        #info-button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        #info-button:hover {
+            background-color: #43A047;
+        }
+        .info-section {
+            display: none;
+            border-top: 1px solid #eee;
+            padding-top: 25px;
+        }
+        .info-section h2 {
+            text-align: center;
+            color: #388E3C;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        .info-section h3 {
+            color: #5cb85c;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 8px;
+            margin-top: 25px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .veg-image {
+            display: block;
+            margin: 0 auto 25px auto;
+            max-width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        p {
+            margin-bottom: 15px;
+            color: #444;
+        }
+
+        /* --- NEW CHAT BOX STYLES --- */
+        .chat-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            max-width: 90%;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+        }
+        .chat-header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            font-size: 1.1em;
+            text-align: center;
+        }
+        .chat-messages {
+            flex-grow: 1;
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto; /* Makes the message area scrollable */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .message {
+            padding: 10px 15px;
+            border-radius: 18px;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+        .message.bot {
+            background-color: #f1f1f1;
+            color: #333;
+            align-self: flex-start;
+        }
+        .message.user {
+            background-color: #007bff;
+            color: white;
+            align-self: flex-end;
+        }
+        .chat-input-area {
+            display: flex;
+            border-top: 1px solid #e0e0e0;
+        }
+        #chat-input {
+            flex-grow: 1;
+            border: none;
+            padding: 15px;
+            font-size: 1em;
+        }
+        #chat-send-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        #chat-send-btn:hover {
+            background-color: #43A047;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1><span style="font-size: 1.2em;">🌿</span> Vegetable Harvest & Growth Assistant</h1>
+            <p>Select a vegetable to get optimal growing conditions and harvest information.</p>
+        </header>
+
+        <main>
+            <div class="controls">
+                <select id="veg-select">
+                    <option value="">-- Select a Vegetable --</option>
+                    <option value="tomato">Tomato</option>
+                    <option value="potato">Potato</option>
+                    <option value="brinjal">Brinjal (Eggplant)</option>
+                    <option value="carrot">Carrot</option>
+                    <option value="onion">Onion</option>
+                </select>
+                <button id="info-button">Get Info</button>
+            </div>
+
+            <div id="results-container" class="info-section">
+                <h2 id="veg-name"></h2>
+                <img id="veg-img" class="veg-image" src="" alt="Image of selected vegetable">
+                
+                <h3><span style="font-size: 24px;">☀️</span> Ideal Weather</h3>
+                <p id="weather-info"></p>
+
+                <h3><span style="font-size: 24px;">🌱</span> Suitable Soil</h3>
+                <p id="soil-info"></p>
+                
+                <h3><span style="font-size: 24px;">🚜</span> Harvest Time</h3>
+                <p id="harvest-info"></p>
+
+                <h3><span style="font-size: 24px;">🧪</span> Fertilizers & Minerals</h3>
+                <p id="fertilizer-info"></p>
+            </div>
+        </main>
+    </div>
+    
+    <div class="chat-container">
+        <div class="chat-header">
+            Farm Bot Assistant
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Type 'tomato', 'help'...">
+            <button id="chat-send-btn">Send</button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Our "Mock Database" for Vegetables ---
+        // This is used by BOTH the dropdown and the chat bot
+        const vegetableData = {
+            "tomato": {
+                name: "Tomato",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Tomato_je.jpg/1024px-Tomato_je.jpg",
+                weather: "Warm season crop. Thrives in 21-27°C (70-80°F). Needs full sun and cannot tolerate frost.",
+                soil: "Well-drained, sandy or red loam soil, rich in organic matter. Prefers a pH of 6.0-7.0.",
+                harvest: "About 60-85 days after transplanting. Harvest when fruits are firm, fully colored, and have a slight 'give'.",
+                fertilizer: "Needs balanced N-P-K (Nitrogen, Phosphorus, Potassium). Use a high-phosphorus mix at planting, then switch to high-potassium when fruiting."
+            },
+            "potato": {
+                name: "Potato",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Patates.jpg/1024px-Patates.jpg",
+                weather: "Cool season crop. Tuber formation is best at 15-20°C (60-70°F). Frost will kill the foliage.",
+                soil: "Loose, well-drained, sandy loam. Prefers acidic soil with a pH of 5.0-6.0 to prevent scab disease.",
+                harvest: "100-120 days. Harvest 'new potatoes' when plants are flowering. For storage, harvest 2-3 weeks after the plant foliage has died back.",
+                fertilizer: "Needs significant N-P-K. Apply a balanced fertilizer (like 10-10-10) at planting. Avoid high-nitrogen 'fresh' manure."
+            },
+            "brinjal": {
+                name: "Brinjal (Eggplant)",
+                image: "https://tse4.mm.bing.net/th/id/OIP.jZz5wfd-EKbWscaMa3q3FAHaHa?pid=Api&P=0&h=180",
+                weather: "Warm season crop, loves heat. Ideal temperatures are 25-30°C (77-86°F). Very sensitive to frost.",
+                soil: "Well-drained, fertile, loamy soil. Rich in organic matter. Prefers a pH of 5.5-6.5.",
+                harvest: "60-90 days after transplanting. Harvest when fruits are glossy, firm, and have a uniform deep color. If skin is dull, it may be overripe.",
+                fertilizer: "Heavy feeder. Needs nitrogen in the early stages, then higher phosphorus and potassium for fruit development."
+            },
+            "carrot": {
+                name: "Carrot",
+                image: "https://tse2.mm.bing.net/th/id/OIP.HEwdapOhmdudQEVyG4fHNgHaHa?pid=Api&P=0&h=180",
+                weather: "Cool season crop. Best growth at 15-21°C (60-70°F). Hot weather can make roots bitter.",
+                soil: "Must be loose, deep, sandy loam. Soil must be free of rocks and clumps, or the roots will fork and become deformed. pH 6.0-7.0.",
+                harvest: "70-100 days from seeding. Harvest when the tops of the roots are visible at the soil line and are about 1-1.5 inches in diameter.",
+                fertilizer: "Low in nitrogen but high in potassium and phosphate (e.g., a 0-10-10 or 5-15-15 mix). Too much nitrogen causes hairy roots and big tops."
+            },
+            "onion": {
+                name: "Onion",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Onions.jpg/1024px-Onions.jpg",
+                weather: "Cool weather for leaf growth, but requires heat and long days for bulb formation. They are 'day-length sensitive'.",
+                soil: "Fertile, well-drained, sandy loam. Onions are shallow-rooted and need consistent moisture. Prefers pH 6.0-7.0.",
+                harvest: "80-150 days, depending on variety. Harvest when the green tops fall over naturally and begin to turn brown.",
+                fertilizer: "Heavy feeder, especially needs high nitrogen during the early leaf-growing stage. Use a balanced N-P-K fertilizer."
+            }
+        };
+
+        // --- Original Dropdown Logic ---
+        
+        // Get references to the HTML elements
+        const vegSelect = document.getElementById('veg-select');
+        const infoButton = document.getElementById('info-button');
+        const resultsContainer = document.getElementById('results-container');
+
+        // Get references to the specific info paragraphs and image
+        const vegNameEl = document.getElementById('veg-name');
+        const vegImgEl = document.getElementById('veg-img');
+        const weatherInfoEl = document.getElementById('weather-info');
+        const soilInfoEl = document.getElementById('soil-info');
+        const harvestInfoEl = document.getElementById('harvest-info');
+        const fertilizerInfoEl = document.getElementById('fertilizer-info');
+
+        // Add a "click" event listener to the button
+        infoButton.addEventListener('click', () => {
+            const selectedVeg = vegSelect.value;
+            if (selectedVeg) {
+                const data = vegetableData[selectedVeg];
+                vegNameEl.textContent = data.name;
+                vegImgEl.src = data.image;
+                vegImgEl.alt = "Image of " + data.name;
+                weatherInfoEl.textContent = data.weather;
+                soilInfoEl.textContent = data.soil;
+                harvestInfoEl.textContent = data.harvest;
+                fertilizerInfoEl.textContent = data.fertilizer;
+                resultsContainer.style.display = 'block';
+            } else {
+                resultsContainer.style.display = 'none';
+            }
+        });
+
+
+        // --- NEW CHAT BOT LOGIC ---
+        
+        // Get references to chat elements
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const chatSendBtn = document.getElementById('chat-send-btn');
+
+        // Function to add a message to the chat screen
+        function addChatMessage(message, sender) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message', sender); // 'user' or 'bot'
+            messageElement.textContent = message;
+            chatMessages.appendChild(messageElement);
+            
+            // Auto-scroll to the bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Function to generate a bot response based on keywords
+        function getBotResponse(userInput) {
+            const input = userInput.toLowerCase(); // Make input case-insensitive
+            let response = "Sorry, I can only provide info on Tomato, Potato, Brinjal, Carrot, or Onion. Type 'help' for a list.";
+
+            if (input.includes('hello') || input.includes('hi')) {
+                response = "Hello! I'm the Farm Bot. You can ask me about: tomato, potato, brinjal, carrot, or onion.";
+            } 
+            else if (input.includes('help')) {
+                response = "Just type the name of a vegetable you want to know about! I have info for: Tomato, Potato, Brinjal, Carrot, and Onion.";
+            } 
+            else if (input.includes('tomato')) {
+                const data = vegetableData.tomato;
+                response = `Tomato: ${data.soil} ${data.harvest}`;
+            } 
+            else if (input.includes('potato')) {
+                const data = vegetableData.potato;
+                response = `Potato: ${data.soil} ${data.harvest}`;
+            }
+            else if (input.includes('brinjal') || input.includes('eggplant')) {
+                const data = vegetableData.brinjal;
+                response = `Brinjal (Eggplant): ${data.soil} ${data.harvest}`;
+            }
+            else if (input.includes('carrot')) {
+                const data = vegetableData.carrot;
+                response = `Carrot: ${data.soil} ${data.harvest}`;
+            }
+            else if (input.includes('onion')) {
+                const data = vegetableData.onion;
+                response = `Onion: ${data.soil} ${data.harvest}`;
+            }
+            
+            // Add the bot's response to the chat
+            addChatMessage(response, 'bot');
+        }
+
+        // Function to handle sending a message
+        function handleSendMessage() {
+            const userInput = chatInput.value.trim(); // Get text and remove whitespace
+            
+            if (userInput) { // Only send if the message isn't empty
+                addChatMessage(userInput, 'user'); // Add user's message
+                chatInput.value = ''; // Clear the input field
+                
+                // Show a "typing" delay for the bot
+                setTimeout(() => {
+                    getBotResponse(userInput); // Get and add bot's response
+                }, 1000); // 1-second delay
+            }
+        }
+        
+        // --- Event Listeners for Chat ---
+
+        // Send on button click
+        chatSendBtn.addEventListener('click', handleSendMessage);
+        
+        // Send on pressing "Enter" key
+        chatInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                handleSendMessage();
+            }
+        });
+
+        // --- Auto-Appearing Chat Welcome ---
+        
+        // This runs when the page finishes loading
+        window.onload = () => {
+            // Display the bot's welcome message automatically
+            setTimeout(() => {
+                addChatMessage("Hi there! 👋 I can give you quick info on Tomato, Potato, Brinjal, Carrot, and Onion. Just type a name!", 'bot');
+            }, 1500); // 1.5-second delay
+        };
+
+    </script>
+</body>
+</html>
